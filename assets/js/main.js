@@ -11,6 +11,17 @@
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
   function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt); }
+  // GA4/GTM key events (pushed to dataLayer; GTM container ID goes in _build/data.py)
+  window.dataLayer = window.dataLayer || [];
+  function track(ev, extra) { var o = { event: ev, page_path: location.pathname }; for (var k in extra) o[k] = extra[k]; window.dataLayer.push(o); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (h.indexOf('swiftbook.io') > -1) track('book_now_click', { link_text: (a.textContent || '').trim() });
+    else if (h.indexOf('tel:') === 0) track('call_click', { phone: h.slice(4) });
+    else if (h.indexOf('wa.me') > -1) track('whatsapp_click', {});
+  }, true);
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fmtDate(v) {
     if (!v) return '';
@@ -401,6 +412,7 @@
       return true;
     }
     on(form, 'submit', function (e) {
+      track('enquiry_submit', { form: form.closest('section, aside, .drawer') ? (form.closest('section, aside, .drawer').id || 'form') : 'form' });
       e.preventDefault();
       if (!valid()) return;
       window.open(waLink(compose()), '_blank', 'noopener');

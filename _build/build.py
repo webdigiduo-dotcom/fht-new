@@ -11,6 +11,8 @@ import os
 from data import *  # noqa: F401,F403  (content lives in data.py)
 import pages_home
 import pages_inner
+import pages_seo
+import seo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -169,15 +171,16 @@ def stay_card(s, r):
         esc(s["type"]), esc(s["name"]), esc(s["tagline"]), meta)
 
 
-def phero(r, img, eyebrow, title, sub, crumbs, w=1920):
+def phero(r, img, eyebrow, title, sub, crumbs, w=1920, long=False):
     cr = '<a href="%sindex.html">Home</a>' % r
     for label, href in crumbs:
         cr += '<span aria-hidden="true">/</span>'
         cr += ('<a href="%s">%s</a>' % (href, label)) if href else '<span aria-current="page">%s</span>' % label
     return ('<section class="phero"><div class="phero__img">%s</div><div class="wrap phero__copy">'
             '<nav class="crumbs" aria-label="Breadcrumb">%s</nav><p class="eyebrow eyebrow--line">%s</p>'
-            '<h1 class="phero__title">%s</h1>%s</div><span class="phero__scroll" aria-hidden="true">Scroll</span></section>') % (
-        pic(img, "", "100vw", w, eager=True), cr, eyebrow, title, ('<p class="phero__sub">%s</p>' % sub) if sub else "")
+            '<h1 class="phero__title%s">%s</h1>%s</div><span class="phero__scroll" aria-hidden="true">Scroll</span></section>') % (
+        pic(img, None, "100vw", w, eager=True), cr, eyebrow, " phero__title--long" if long else "", title,
+        ('<p class="phero__sub">%s</p>' % sub) if sub else "")
 
 
 def car_ui(light=False, label="items"):
@@ -197,11 +200,32 @@ def film_card(f):
         vid, vid, thumb, cls, ico("play"), dur, kind, esc(title))
 
 
-def day_track():
+def day_track(links=None):
+    links = links or {}
     steps = "".join(('<li class="day__step" data-reveal style="--d:%.2fs"><span class="day__dot">%s</span>'
                      '<span class="day__time">%s</span><h3>%s</h3><p>%s</p></li>') % (
-        i * 0.06, ico(icon), t, esc(h), esc(p)) for i, (t, h, icon, p) in enumerate(DAY))
+        i * 0.06, ico(icon), t, esc(h), links.get(i, esc(p))) for i, (t, h, icon, p) in enumerate(DAY))
     return '<ol class="day__track">%s</ol>' % steps
+
+
+def _ampm(t):
+    h, m = [int(x) for x in t.split(":")]
+    return "%d:%02d %s" % ((h - 1) % 12 + 1, m, "am" if h < 12 else "pm")
+
+
+def day_timeline(links=None):
+    """A day at the estate as a vertical timeline in three parts: morning, daytime, evening."""
+    links = links or {}
+    parts = [("Morning", "Dawn to breakfast", range(0, 3)), ("Daytime", "Range, lunch and the pool", range(3, 6)),
+             ("Evening", "Sunset to starlight", range(6, len(DAY)))]
+    out = []
+    for label, sub, idx in parts:
+        steps = "".join(('<li class="day2__step" data-reveal style="--d:%.2fs"><span class="day2__time">%s</span>'
+                         '<span class="day2__dot">%s</span><div class="day2__txt"><h3>%s</h3><p>%s</p></div></li>') % (
+            (k % 3) * .06, _ampm(DAY[i][0]), ico(DAY[i][2]), esc(DAY[i][1]), links.get(i, esc(DAY[i][3])))
+            for k, i in enumerate(idx))
+        out.append('<div class="day2__part"><p class="day2__phase"><b>%s</b><span>%s</span></p><ol class="day2__list">%s</ol></div>' % (label, sub, steps))
+    return '<div class="day2__track">%s</div>' % "".join(out)
 
 
 def values_block():
@@ -216,11 +240,11 @@ def values_block():
         for i, (ic, h, p) in enumerate(vals))
 
 
-def visit_block(r):
+def visit_block(r, eyebrow="Getting here", title="Closer <em>than it feels</em>"):
     return ('<div class="wrap visit"><div class="visit__map" data-reveal="fade"><iframe src="%s" loading="lazy" title="Map showing Forest Hills at Tala" referrerpolicy="no-referrer-when-downgrade"></iframe></div>'
-            '<div data-reveal><p class="eyebrow eyebrow--line">Getting here</p><h2 class="h2">Closer <em>than it feels</em></h2>'
-            '<p class="muted" style="margin-top:20px">Tucked into the Sahyadri hills at Taraste Village near Tala, in Raigad, the resort is a scenic drive through the Konkan countryside and up the forest road.</p>'
-            '<ul class="drive"><li><small>From Mumbai</small><b>2&ndash;3 hours</b></li><li><small>From Pune</small><b>2&ndash;3 hours</b></li></ul>'
+            '<div data-reveal><p class="eyebrow eyebrow--line">%s</p><h2 class="h2">%s</h2>'
+            '<p class="muted" style="margin-top:20px">Tucked into the Sahyadri hills at Taraste Village near Tala, in Raigad district, about 15 km off the Mumbai&ndash;Goa highway at Indapur and roughly 150 km from both Mumbai and Pune.</p>'
+            '<ul class="drive"><li><small>From Mumbai</small><b>3&ndash;4 hours</b></li><li><small>From Pune</small><b>3&ndash;4 hours</b></li></ul>'
             '<ul class="clist">'
             '<li>%s<span><b>%s</b><a href="%s" target="_blank" rel="noopener">Get directions</a></span></li>'
             '<li>%s<span><b>Check-in 1 pm &middot; Check-out 11 am</b>Please carry a valid Aadhaar card or passport.</span></li>'
@@ -228,7 +252,7 @@ def visit_block(r):
             '<li>%s<span><b>Complimentary parking</b>Transfers on request. Drivers are welcome at a nominal charge.</span></li></ul>'
             '<div class="btn-row"><a class="btn" href="%s" target="_blank" rel="noopener">%sGet directions</a>'
             '<button type="button" class="btn btn--line" data-drawer-open>Send an enquiry</button></div></div></div>') % (
-        esc(MAP_EMBED), ico("pin"), ADDRESS, MAPS, ico("clock"), ico("phone"), TEL1, PHONE1, TEL2, PHONE2, EMAIL, EMAIL,
+        esc(MAP_EMBED), eyebrow, title, ico("pin"), ADDRESS, MAPS, ico("clock"), ico("phone"), TEL1, PHONE1, TEL2, PHONE2, EMAIL, EMAIL,
         ico("car"), MAPS, ico("route"))
 
 
@@ -282,9 +306,9 @@ def dd_stays(r):
 
 def dd_exp(r):
     return ('<div class="dd" id="dd-exp"><div class="dd__in dd__in--3">'
-            '<div class="dd__col"><h4>Adventure</h4><ul><li><a href="{r}experiences.html#adventure">Archery &amp; rifle range</a></li><li><a href="{r}experiences.html#adventure">Kuda Caves trek</a></li><li><a href="{r}experiences.html#adventure">ATV rides &amp; cycling</a></li><li><a href="{r}experiences.html#adventure">Stargazing &amp; birdwatching</a></li></ul></div>'
+            '<div class="dd__col"><h4>Adventure</h4><ul><li><a href="{r}experiences.html#adventure">Archery &amp; rifle range</a></li><li><a href="/star-gazing-night-forest-hills-at-tala/">Stargazing nights</a></li><li><a href="{r}experiences.html#adventure">ATV rides &amp; cycling</a></li><li><a href="/kuda-caves-tala/">Kuda Caves guide</a></li></ul></div>'
             '<div class="dd__col"><h4>Unwind</h4><ul><li><a href="{r}spa.html#pools">Infinity pool</a></li><li><a href="{r}spa.html#treatments">Spa treatments</a></li><li><a href="{r}dining.html">Café Valley</a></li><li><a href="{r}dining.html#high-tea">Sunset high tea</a></li></ul></div>'
-            '<div class="dd__col"><h4>Plan</h4><ul><li><a href="{r}experiences.html#day">A day at Forest Hills</a></li><li><a href="{r}experiences.html#families">Families &amp; children</a></li><li><a href="{r}experiences.html#views">The views</a></li><li><a href="{r}experiences.html#on-request">On request</a></li></ul></div>'
+            '<div class="dd__col"><h4>Plan</h4><ul><li><a href="{r}experiences.html#day">A day at Forest Hills</a></li><li><a href="{r}experiences.html#families">Families &amp; children</a></li><li><a href="{r}experiences.html#views">Views &amp; sunset point</a></li><li><a href="/offers/">Offers &amp; packages</a></li></ul></div>'
             '<a class="dd__feature" href="{r}experiences.html">{img}<span><small>Experiences</small><b>Days shaped by the forest</b></span></a>'
             '</div></div>').replace("{r}", r).replace("{img}", pic("archery", "", "320px", 640))
 
@@ -315,8 +339,8 @@ def nav_items(items, r, active):
 def header(r, active):
     social = "".join('<a href="%s" target="_blank" rel="noopener" aria-label="%s">%s</a>' % (u, n, ico(i)) for i, n, u in SOCIAL[:3])
     top = ('<div class="topbar"><div class="wrap"><div class="topbar__l"><a href="tel:%s">%s%s</a><a href="mailto:%s">%s%s</a>'
-           '<a href="%s" target="_blank" rel="noopener">%sTala, Raigad &middot; 2&ndash;3 hrs from Mumbai &amp; Pune</a></div>'
-           '<div class="topbar__r"><a href="%sevents.html">Weddings &amp; events</a><a href="%scontact.html#faq">FAQs</a><span class="topbar__social">%s</span></div></div></div>') % (
+           '<a href="%s" target="_blank" rel="noopener">%sTala, Raigad &middot; 3&ndash;4 hrs from Mumbai &amp; Pune</a></div>'
+           '<div class="topbar__r"><a href="%sevents.html">Weddings &amp; events</a><a href="%scontact.html#faq">FAQs</a><a href="/blog/">Blog</a><span class="topbar__social">%s</span></div></div></div>') % (
         TEL1, ico("phone"), PHONE1, EMAIL, ico("mail"), EMAIL, MAPS, ico("pin"), r, r, social)
     logo = ('<a class="hdr__logo" href="%sindex.html" aria-label="Forest Hills at Tala, home">'
             '<img class="logo-light" src="%slogo-white.png" alt="Forest Hills at Tala" width="703" height="453">'
@@ -338,14 +362,16 @@ def mobile_nav(r):
             label, ico("plus", "ico-plus"), lis)
     stays = [("All 14 stays", r + "stays.html")] + [(esc(s["name"]), "%sstays/%s.html" % (r, s["slug"])) for s in STAYS]
     exp = [("All experiences", r + "experiences.html"), ("Adventure", r + "experiences.html#adventure"),
-           ("A day here", r + "experiences.html#day"), ("Families &amp; children", r + "experiences.html#families")]
+           ("Views &amp; sunset point", r + "experiences.html#views"), ("Families &amp; children", r + "experiences.html#families"),
+           ("Offers &amp; packages", "/offers/")]
     ev = [("All events", r + "events.html"), ("Destination weddings", r + "events.html#weddings"),
           ("Corporate offsites", r + "events.html#corporate"), ("The campground", r + "events.html#campground"),
           ("Private parties", r + "events.html#parties")]
     items = (sub("Stays", stays) + sub("Experiences", exp) +
              '<li><a href="%sdining.html">Dining</a></li><li><a href="%sspa.html">Spa &amp; pools</a></li>' % (r, r) +
              sub("Events", ev) +
-             '<li><a href="%sabout.html">About</a></li><li><a href="%sgallery.html">Gallery</a></li><li><a href="%scontact.html">Contact</a></li>' % (r, r, r))
+             '<li><a href="%sabout.html">About</a></li><li><a href="%sgallery.html">Gallery</a></li><li><a href="/blog/">Blog</a></li>'
+             '<li><a href="%scontact.html#faq">FAQs</a></li><li><a href="%scontact.html">Contact</a></li>' % (r, r, r, r))
     return ('<div class="mnav" id="mnav" aria-hidden="true"><div class="mnav__top"><img src="%slogo-white.png" alt="Forest Hills at Tala" width="703" height="453">'
             '<button type="button" class="round round--light" data-menu-close aria-label="Close menu">%s</button></div>'
             '<nav aria-label="Mobile navigation"><ul class="mnav__list">%s</ul></nav>'
@@ -371,7 +397,7 @@ def footer(r, cta=True):
             '<p class="foot__tag">Where nature and luxury meet.</p><p>A luxury adventure resort on a 110-acre forest estate in Tala, Raigad. Close enough for an easy escape, far enough to forget the city.</p>'
             '<div class="social">%s</div></div>'
             '<div><h4>Stays</h4><ul>%s</ul></div>'
-            '<div><h4>Explore</h4><ul><li><a href="{r}experiences.html">Experiences</a></li><li><a href="{r}experiences.html#adventure">Adventure</a></li><li><a href="{r}dining.html">Dining</a></li><li><a href="{r}spa.html">Spa &amp; pools</a></li><li><a href="{r}gallery.html">Gallery</a></li><li><a href="{r}about.html">Our story</a></li></ul></div>'
+            '<div><h4>Explore</h4><ul><li><a href="{r}experiences.html">Experiences</a></li><li><a href="{r}experiences.html#adventure">Adventure</a></li><li><a href="{r}dining.html">Dining</a></li><li><a href="{r}spa.html">Spa &amp; pools</a></li><li><a href="{r}gallery.html">Gallery</a></li><li><a href="{r}about.html">Our story</a></li><li><a href="/offers/">Offers</a></li><li><a href="/blog/">Blog</a></li></ul></div>'
             '<div><h4>Gather</h4><ul><li><a href="{r}events.html#weddings">Weddings</a></li><li><a href="{r}events.html#corporate">Corporate offsites</a></li><li><a href="{r}events.html#campground">Campground</a></li><li><a href="{r}events.html#parties">Private parties</a></li><li><a href="{r}events.html#enquire">Event enquiry</a></li></ul></div>'
             '<div><h4>Contact</h4><ul class="foot__contact"><li>%s<span>%s</span></li><li>%s<span><a href="tel:%s">%s</a><br><a href="tel:%s">%s</a></span></li>'
             '<li>%s<a href="mailto:%s">%s</a></li><li>%s<span>Events: <a href="tel:%s">%s</a></span></li></ul></div>'
@@ -419,35 +445,52 @@ def asset_version(rel):
         return hashlib.md5(fh.read()).hexdigest()[:8]
 
 
-def page(path, title, desc, body, active="", og="hero-infinity-pool", ld=None, cta=True):
-    depth = path.count("/")
-    r = "../" * depth
+def page(path, title, desc, body, active="", og="hero-infinity-pool", ld=None, cta=True, robots=None):
+    """Write one page at its live URL (folder/index.html), with the SEO pack's head tags."""
+    live = seo.live_path(path)
+    rec = seo.PAGES.get(live)
+    lang = "en-IN"
+    og_url = src(og, 1600)
+    if rec:
+        title = seo.clean(rec["title"]) or title
+        desc = seo.clean(rec["meta"]) or desc
+        lang = rec.get("lang", "en-IN")
+        ld = seo.ld_for(rec, og_url) or ld
+        robots = robots or rec.get("robots") or "index, follow"
+    robots = robots or "index, follow"
+    canonical = seo.SITE + live
+    canon_tag = "" if live.endswith(".html") else '<link rel="canonical" href="%s">\n' % canonical
     ldj = ""
     if ld:
-        ldj = '<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False)
+        ldj = '<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     doc = """<!DOCTYPE html>
-<html lang="en">
+<html lang="%(lang)s">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
-<meta name="theme-color" content="#17291f">
+<meta name="robots" content="%(robots)s">
+%(canon_tag)s<meta name="theme-color" content="#17291f">
 <link rel="icon" href="%(brand)slogo-mark.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="%(ogtype)s">
+<meta property="og:site_name" content="Forest Hills at Tala">
+<meta property="og:locale" content="%(oglocale)s">
+<meta property="og:url" content="%(canonical)s">
 <meta property="og:title" content="%(title)s">
 <meta property="og:description" content="%(desc)s">
 <meta property="og:image" content="%(og)s">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://foresthillstala.vercel.app">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Jost:wght@300;400;500&family=Marcellus&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="%(r)sassets/css/style.css?v=%(vcss)s">
+<link rel="stylesheet" href="/assets/css/style.css?v=%(vcss)s">
 <script>document.documentElement.classList.add('js')</script>
-%(ld)s
+%(gtm_head)s%(ld)s
 </head>
 <body>
-%(sprite)s
+%(gtm_body)s%(sprite)s
 <a class="skip" href="#main">Skip to content</a>
 %(header)s
 <main id="main">
@@ -455,27 +498,60 @@ def page(path, title, desc, body, active="", og="hero-infinity-pool", ld=None, c
 </main>
 %(footer)s
 %(end)s
-<script src="%(r)sassets/js/main.js?v=%(vjs)s" defer></script>
+<script src="/assets/js/main.js?v=%(vjs)s" defer></script>
 </body>
 </html>
-""" % dict(title=esc(title), desc=esc(desc), brand=BRAND, og=src(og, 1600), r=r, ld=ldj, sprite=sprite(),
+""" % dict(title=esc(title), desc=esc(desc), brand=BRAND, og=og_url, ld=ldj, sprite=sprite(), lang=lang,
+           robots=robots, canonical=canonical, canon_tag=canon_tag, oglocale=lang.replace("-", "_"),
+           ogtype="article" if rec and rec["tab"].isdigit() and 35 <= int(rec["tab"]) <= 48 else "website",
            vcss=asset_version("assets/css/style.css"), vjs=asset_version("assets/js/main.js"),
-           header=header(r, active), body=body, footer=footer(r, cta), end=chrome_end(r))
-    out = os.path.join(ROOT, path)
+           gtm_head=gtm_head(), gtm_body=gtm_body(),
+           header=header("", active), body=body, footer=footer("", cta), end=chrome_end(""))
+    doc = seo.relink(doc)
+    if live == "/":
+        rel = "index.html"
+    elif live.endswith(".html"):
+        rel = live.lstrip("/")
+    else:
+        rel = live.strip("/") + "/index.html"
+    out = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(doc)
+    BUILT.append((live, robots))
     return out
 
 
+BUILT = []
+
+
+def gtm_head():
+    if not GTM_ID:
+        return ""
+    return ("<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+            "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
+            "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})"
+            "(window,document,'script','dataLayer','%s');</script>\n") % GTM_ID
+
+
+def gtm_body():
+    if not GTM_ID:
+        return ""
+    return ('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=%s" height="0" width="0" '
+            'style="display:none;visibility:hidden"></iframe></noscript>\n') % GTM_ID
+
+
 H = dict(esc=esc, ico=ico, pic=pic, src=src, mini=mini, stay_info=stay_info, stay_card=stay_card, phero=phero,
-         car_ui=car_ui, film_card=film_card, day_track=day_track, values_block=values_block, visit_block=visit_block,
+         car_ui=car_ui, film_card=film_card, day_track=day_track, day_timeline=day_timeline, values_block=values_block, visit_block=visit_block,
          enquiry_fields=enquiry_fields, stay_by_slug=stay_by_slug, stay_facts=stay_facts, ORNAMENT=ORNAMENT, BOOK_H=BOOK_H)
 
 if __name__ == "__main__":
+    import site_files
     written = []
     written += pages_home.build(page, H)
     written += pages_inner.build(page, H)
-    print("Wrote %d pages:" % len(written))
+    written += pages_seo.build(page, H)
+    written += site_files.build(ROOT, BUILT, page, H)
+    print("Wrote %d files:" % len(written))
     for w in written:
         print("  " + os.path.relpath(w, ROOT))

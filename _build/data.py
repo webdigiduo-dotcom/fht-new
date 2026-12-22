@@ -18,6 +18,10 @@ MAP_EMBED = "https://www.google.com/maps?q=Forest+Hills+Tala+Resort,+Taraste,+Ta
 WA = "https://wa.me/919819202000?text=Hello%20Forest%20Hills%2C%20I%20would%20like%20to%20know%20more%20about%20a%20stay."
 ADDRESS = "Taraste Village, Tala, Raigad, Maharashtra 402111"
 
+# Google Tag Manager container ID (e.g. "GTM-ABC1234"). Leave empty until GTM is set up;
+# main.js already pushes book_now_click, call_click, whatsapp_click and enquiry_submit to dataLayer.
+GTM_ID = ""
+
 SOCIAL = [
     ("insta", "Instagram", "https://www.instagram.com/foresthillstala/"),
     ("fb", "Facebook", "https://www.facebook.com/ForestHillsTala/"),

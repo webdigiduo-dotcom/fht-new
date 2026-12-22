@@ -1,0 +1,316 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "fht-new.vercel.app"
+        }
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "continue": true
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/about\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/about_us-php/"
+      }
+    },
+    {
+      "src": "^/contact\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/contact/"
+      }
+    },
+    {
+      "src": "^/dining\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/dining-php/"
+      }
+    },
+    {
+      "src": "^/events\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/events-php/"
+      }
+    },
+    {
+      "src": "^/experiences\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/experiences-php/"
+      }
+    },
+    {
+      "src": "^/gallery\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/gallery-php/"
+      }
+    },
+    {
+      "src": "^/spa\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/spa/"
+      }
+    },
+    {
+      "src": "^/stays\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/accommodations-php/"
+      }
+    },
+    {
+      "src": "^/stays/blue-butterfly\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-blue-butterfly-php/"
+      }
+    },
+    {
+      "src": "^/stays/camel-cabin\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-camel-cabin-php/"
+      }
+    },
+    {
+      "src": "^/stays/glass-house\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-glass-house-php/"
+      }
+    },
+    {
+      "src": "^/stays/hermitage\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/hermitage-php/"
+      }
+    },
+    {
+      "src": "^/stays/indigo-trail\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-indigo-trail-php/"
+      }
+    },
+    {
+      "src": "^/stays/luxury-houses\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/luxury-room-php/"
+      }
+    },
+    {
+      "src": "^/stays/mini-tent\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-tent-house-php/"
+      }
+    },
+    {
+      "src": "^/stays/mud-houses\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-mud-huts-php/"
+      }
+    },
+    {
+      "src": "^/stays/pink-parrot\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-pink-parrot-php/"
+      }
+    },
+    {
+      "src": "^/stays/premium-cottage\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/premium-room-php/"
+      }
+    },
+    {
+      "src": "^/stays/sapphire-cottage\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/sapphire-cottage/"
+      }
+    },
+    {
+      "src": "^/stays/tree-hopper\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-tree-hopper-php/"
+      }
+    },
+    {
+      "src": "^/stays/tree-hugger\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-tree-hugger-php/"
+      }
+    },
+    {
+      "src": "^/stays/woodpecker\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/the-woodpecker-php/"
+      }
+    },
+    {
+      "src": "^/index\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/faq/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/faqs/"
+      }
+    },
+    {
+      "src": "^/about/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/about_us-php/"
+      }
+    },
+    {
+      "src": "^/our-team/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/about_us-php/"
+      }
+    },
+    {
+      "src": "^/luxury-room\\.php/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/luxury-room-php/"
+      }
+    },
+    {
+      "src": "^/best-forest-adventure-luxury-resort/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/resort/"
+      }
+    },
+    {
+      "src": "^/sustainability-php/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/about_us-php/"
+      }
+    },
+    {
+      "src": "^/property(/.*)?$",
+      "status": 301,
+      "headers": {
+        "Location": "/accommodations-php/"
+      }
+    },
+    {
+      "src": "^/pricing/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/offers/"
+      }
+    },
+    {
+      "src": "^/our-services/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/experiences-php/"
+      }
+    },
+    {
+      "src": "^/foresthillstala\\.com/foresthillstala\\.com\\.php$",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/portfolio(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/portfolio_group(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/portfolio-blog(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/layouts(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/services(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/services_group(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/team(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/(typography|grid-overlay|metro-big|private-vip-transfer|private-island|luxury-hotel|tourism|services-plus|private-tour|newsletter-popups)/?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/(category|tag|author)(/.*)?$",
+      "status": 410,
+      "dest": "/410.html"
+    },
+    {
+      "src": "^/((?:[^/.]+/)*[^/.]+)$",
+      "status": 301,
+      "headers": {
+        "Location": "/$1/"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    }
+  ]
+}
