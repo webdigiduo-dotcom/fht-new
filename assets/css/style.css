@@ -142,16 +142,17 @@ body.no-scroll { overflow: hidden; }
   transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease-out);
 }
 .btn:hover::before, .btn:focus-visible::before { transform: scaleY(1); }
-.btn:hover, .btn:focus-visible { border-color: var(--forest); }
+.btn:hover, .btn:focus-visible { color: #fff; border-color: var(--forest); }
 .btn .ico { width: 1.15em; height: 1.15em; }
 .btn--line { --bg: transparent; --fg: var(--forest); --bd: rgba(31, 58, 44, .45); }
 .btn--line::before { background: var(--forest); }
-.btn--line:hover { color: #fff; }
+.btn--line:hover, .btn--line:focus-visible { color: #fff; }
 .btn--light { --bg: transparent; --fg: #fff; --bd: rgba(255, 255, 255, .55); }
 .btn--light::before { background: #fff; }
-.btn--light:hover { color: var(--forest); border-color: #fff; }
+.btn--light:hover, .btn--light:focus-visible { color: var(--forest); border-color: #fff; }
 .t-dark .btn:not(.btn--light)::before, .t-ink .btn:not(.btn--light)::before { background: #fff; }
-.t-dark .btn:not(.btn--light):hover, .t-ink .btn:not(.btn--light):hover { color: var(--forest); border-color: #fff; }
+.t-dark .btn:not(.btn--light):hover, .t-ink .btn:not(.btn--light):hover,
+.t-dark .btn:not(.btn--light):focus-visible, .t-ink .btn:not(.btn--light):focus-visible { color: var(--forest); border-color: #fff; }
 .btn--wa { --bg: #1f8f4e; --bd: #1f8f4e; }
 .btn--block { width: 100%; }
 .btn--sm { min-height: 42px; padding: 10px 20px; font-size: 11.5px; }
@@ -237,9 +238,10 @@ body.no-scroll { overflow: hidden; }
 .hdr__end { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 100%; }
 .hdr .btn--book { min-height: 44px; padding: 10px 24px; font-size: 11.5px; }
 .hdr .btn--book::before { background: #fff; }
-.hdr .btn--book:hover { color: var(--forest); border-color: #fff; }
+.hdr .btn--book:hover, .hdr .btn--book:focus-visible { color: var(--forest); border-color: #fff; }
 .is-scrolled .hdr .btn--book::before, .hdr.is-open-dd .btn--book::before { background: var(--forest); }
-.is-scrolled .hdr .btn--book:hover, .hdr.is-open-dd .btn--book:hover { color: #fff; border-color: var(--forest); }
+.is-scrolled .hdr .btn--book:hover, .hdr.is-open-dd .btn--book:hover,
+.is-scrolled .hdr .btn--book:focus-visible, .hdr.is-open-dd .btn--book:focus-visible { color: #fff; border-color: var(--forest); }
 .hdr__burger { display: none; }
 
 /* Dropdowns */
@@ -340,7 +342,7 @@ li.is-open > .mnav__sub { grid-template-rows: 1fr; }
 .bookbar__go { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 12px; gap: 6px; }
 .bookbar__go .btn { min-height: 58px; padding-inline: 34px; }
 .bookbar__go .btn::before { background: #fff; }
-.bookbar__go .btn:hover { color: var(--forest); border-color: #fff; }
+.bookbar__go .btn:hover, .bookbar__go .btn:focus-visible { color: var(--forest); border-color: #fff; }
 .bookbar__alt { text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 12px; }
 .bookbar__alt a { color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .4); }
 .bookbar__alt a:hover { color: var(--brass-soft); border-color: var(--brass-soft); }
@@ -1046,9 +1048,10 @@ li.is-open > .mnav__sub { grid-template-rows: 1fr; }
 .kfacts dd { color: var(--text); }
 .kfacts-wrap { max-width: 760px; margin: clamp(40px, 5vw, 64px) auto 0; text-align: left; }
 
-.doc a { color: var(--brass-2); border-bottom: 1px solid rgba(158, 123, 61, .45); transition: border-color .2s, color .2s; }
-.doc a:hover { color: var(--forest); border-color: currentColor; }
-.t-dark .doc a, .amen .doc a { color: var(--brass-soft); border-color: rgba(216, 194, 154, .5); }
+/* text links only: buttons keep their own colours */
+.doc a:where(:not(.btn)) { color: var(--brass-2); border-bottom: 1px solid rgba(158, 123, 61, .45); transition: border-color .2s, color .2s; }
+.doc a:where(:not(.btn)):hover { color: var(--forest); border-color: currentColor; }
+.t-dark .doc a:where(:not(.btn)), .amen .doc a:where(:not(.btn)) { color: var(--brass-soft); border-color: rgba(216, 194, 154, .5); }
 .doc > * + * { margin-top: 1.05em; }
 .doc ul, .doc ol { padding-left: 1.25em; display: grid; gap: .45em; }
 .doc ul { list-style: none; padding-left: 0; }
@@ -1085,6 +1088,10 @@ li.is-open > .mnav__sub { grid-template-rows: 1fr; }
 .dcta p { font-family: var(--f-display); font-size: 1.2rem; color: #fff; max-width: 560px; }
 .dcta .btn-row { margin-top: 0; }
 .dcta .btn--line { color: #fff; border-color: rgba(255, 255, 255, .5); }
+.dcta p, .zig .zig__copy .dcta p { margin-top: 0; color: #fff; }
+/* on the dark green box the hover fill is white, so the button never blends into it */
+.dcta .btn::before, .mnav .btn::before { background: #fff; }
+.dcta .btn:hover, .dcta .btn:focus-visible, .mnav .btn:hover, .mnav .btn:focus-visible { color: var(--forest); border-color: #fff; }
 .wrap > .dcta { margin-top: clamp(40px, 5vw, 60px); }
 
 .ticks--grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 30px; max-width: 1040px; margin-inline: auto; }
