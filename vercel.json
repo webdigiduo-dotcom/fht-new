@@ -218,13 +218,6 @@
       }
     },
     {
-      "src": "^/sustainability-php/?$",
-      "status": 301,
-      "headers": {
-        "Location": "/about_us-php/"
-      }
-    },
-    {
       "src": "^/property(/.*)?$",
       "status": 301,
       "headers": {

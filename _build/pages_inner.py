@@ -64,6 +64,13 @@ def build(page, H):
                 return [[seo.clean_html(c) for c in row] for row in b["rows"]]
         return []
 
+    def prose_sec(h2, bl, tone):
+        """A plain text or table section, as on the landing pages."""
+        if not h2:
+            return ""
+        return ('<section class="sec %s"><div class="wrap wrap--narrow" data-reveal><h2 class="h2">%s</h2>'
+                '<div class="prose doc" style="margin-top:26px">%s</div></div></section>') % (tone, h2, seo.blocks(bl))
+
     def ctas(bl):
         return "".join(seo.cta_html(b) for b in bl if b["t"] == "cta")
 
@@ -72,7 +79,7 @@ def build(page, H):
     lead, _ = seo.split_sections(P)
     h_cmp, bl_cmp = seo.find_section(P, "Compare all")
     cat_sec = {"villa": seo.find_section(P, "Villas"), "tree": seo.find_section(P, "Tree houses"),
-               "cottage": seo.find_section(P, "Cottages"), "tent": seo.find_section(P, "Rooms and tents")}
+               "cottage": seo.find_section(P, "Cottages"), "tent": seo.find_section(P, "Cosy cottages")}
     h_look, bl_look = seo.find_section(P, "Looked after")
     groups = ""
     for gi, (key, label, cnt, img, blurb) in enumerate(CATS):
@@ -84,7 +91,7 @@ def build(page, H):
                    '<h2 class="h2">%s</h2><div class="prose doc">%s</div></header>%s</div></section>') % (
             "t-ivory" if gi % 2 == 0 else "t-cream", key, cnt, h2, seo.blocks(bl), rows)
     look_items = ul_items(bl_look)
-    look_icons = ["wifi", "paw", "parking", "noplastic", "pool", "plus"]
+    look_icons = ["wifi", "parking", "noplastic", "pool", "plus", "check"]
     body = (hero(P, "stay-glass-house", "Accommodation", w=2393) +
             seo.intro(P, seo.blocks(lead)) +
             '<section class="sec t-cream" id="compare"><div class="wrap">%s%s</div></section>' % (
@@ -93,7 +100,7 @@ def build(page, H):
             '<section class="sec t-sand"><div class="wrap">%s%s<div style="margin-top:46px">%s</div>%s</div></section>' % (
                 head("With every stay", h_look), '<ul class="ticks ticks--grid" data-reveal>%s</ul>' % "".join(
                     '<li>%s<span>%s</span></li>' % (ico(look_icons[i % 6]), it) for i, it in enumerate(look_items)),
-                times(TIMES), ctas(bl_look)) +
+                times(TIMES), ('<div class="prose doc center" style="margin-top:36px">%s</div>' % rest(bl_look, ("ul", "cta"))) + ctas(bl_look)) +
             seo.faq_section(P, "t-ivory", ico=ico))
     out.append(page("stays.html", "", "", body, active="stays", og="stay-glass-house"))
 
@@ -132,12 +139,13 @@ def build(page, H):
             main += '<h2 class="%s">%s</h2><div class="prose doc">%s</div>' % ("h2" if i == 0 else "h3 sdetail__h", h2, content)
         suites = ""  # the pack's "Choose your suite" table links each Hermitage suite page
         gal = ""
-        if len(s["imgs"]) > 1:
+        shots = [(n, seo.alt_for(P, i, "%s at Forest Hills at Tala, photo %d" % (s["name"], i + 1))) for i, n in enumerate(s["imgs"])] + s.get("photos", [])
+        if len(shots) > 1:
             btns = "".join(('<button type="button" data-lb="stay" data-full="%s" data-alt="%s" aria-label="Open photo %d of %s">%s</button>') % (
-                H["src"](n, 1600), esc("%s, photo %d" % (s["name"], i + 1)), i + 1, esc(s["name"]),
-                pic(n, seo.alt_for(P, i, "%s at Forest Hills at Tala, photo %d" % (s["name"], i + 1)),
+                H["src"](n, 1600), esc(alt if "://" in n else "%s, photo %d" % (s["name"], i + 1)), i + 1, esc(s["name"]),
+                pic(n, alt,
                     "(max-width: 720px) 50vw, 25vw" if i else "(max-width: 720px) 100vw, 50vw", 1024 if i == 0 else 640))
-                for i, n in enumerate(s["imgs"]))
+                for i, (n, alt) in enumerate(shots))
             gal = ('<section class="sec t-cream"><div class="wrap"><div class="head head--split" data-reveal><div><p class="eyebrow">A closer look</p>'
                    '<p class="h2">Inside the <em>%s</em></p></div><p>Tap a photo to see it larger.</p></div><div class="sgal" data-reveal>%s</div></div></section>') % (
                 esc(s["name"]), btns)
@@ -148,7 +156,7 @@ def build(page, H):
         body = (phero(r, s["imgs"][0], esc(s["type"]), title, "", seo.crumbs(P), 1920, long) +
                 '<section class="sfacts" aria-label="At a glance"><div class="wrap"><ul>%s</ul></div></section>' % facts +
                 seo.intro(P, seo.blocks(lead)) +
-                '<section class="sec t-ivory"><div class="wrap sdetail"><div data-reveal>%s%s</div>'
+                '<section class="sec t-ivory"><div class="wrap sdetail"><div data-reveal style="min-width:0">%s%s</div>'
                 '<aside class="bookcard" data-reveal style="--d:.15s"><h2 class="h3">Reserve the %s</h2><p>See live rates and availability, and book instantly. Or send us your dates and we&rsquo;ll confirm on WhatsApp.</p>'
                 '<div class="btn-row"><a class="btn" href="%s" target="_blank" rel="noopener">Check availability</a><a class="btn btn--line" href="tel:%s">Call %s</a></div>'
                 '<form class="form" data-enquiry novalidate><input type="hidden" name="stay" data-label="Stay" value="%s">'
@@ -159,7 +167,7 @@ def build(page, H):
                 '<button class="btn btn--wa btn--block" type="submit">%sSend dates on WhatsApp</button><p class="form__note" role="status" aria-live="polite"></p></form></aside></div></section>'
                 '%s'
                 '<section class="sec t-sand"><div class="wrap"><div class="head head--split" data-reveal><div><p class="eyebrow">Step outside</p><p class="h2">The estate <em>is yours</em></p></div>'
-                '<p>Wherever you stay, the pools, the trails, the sunset point and Caf&eacute; Valley are a short walk away.</p></div><div class="pcards">%s</div></div></section>'
+                '<p>Wherever you stay, the pools, the trails, the sunset point and Cafe Valley are a short walk away.</p></div><div class="pcards">%s</div></div></section>'
                 '<section class="sec t-ivory"><div class="wrap"><div class="head head--split" data-reveal><div><p class="eyebrow">Keep exploring</p><h2 class="h2">%s</h2></div>'
                 '<div class="prose doc">%s</div></div>'
                 '<div class="car" data-car data-reveal><div class="car__track">%s</div>%s</div></div></section>' % (
@@ -171,12 +179,15 @@ def build(page, H):
     # ================================================================ EXPERIENCES  (/experiences-php/)
     P = seo.PAGES["/experiences-php/"]
     lead, _ = seo.split_sections(P)
-    h_adv, bl_adv = seo.find_section(P, "Seven adventures")
+    h_adv, bl_adv = seo.find_section(P, "Seven outdoor")
     h_req, bl_req = seo.find_section(P, "A few more")
     h_day, bl_day = seo.find_section(P, "From first light")
-    h_fam, bl_fam = seo.find_section(P, "A place for everyone")
-    h_unw, bl_unw = seo.find_section(P, "Unwind")
-    guide = {"Kuda Caves trek": ' <a href="/kuda-caves-tala/">Read the guide</a>.',
+    h_fam, bl_fam = seo.find_section(P, "Activities for families")
+    h_unw, bl_unw = seo.find_section(P, "Prefer to do")
+    h_x, bl_x = seo.find_section(P, "Which activities")
+    zoo = seo.clean_html(bl_fam[-1]["html"])  # the petting zoo card; the paragraphs before its heading open the section
+    bl_fam = bl_fam[:next(i for i, b in enumerate(bl_fam) if b["t"] == "h3")]
+    guide = {"Kuda Caves morning walk": ' Read our <a href="/kuda-caves-tala/">Kuda Caves guide</a> before you go.',
              "Stargazing": ' <a href="/star-gazing-night-forest-hills-at-tala/">How we do it</a>.'}
     adv_cards = ""
     for i, (name, tag, img, ic, desc) in enumerate(ADVENTURES):
@@ -185,11 +196,11 @@ def build(page, H):
                       '<div class="pcard__body"><small>%s</small><h3>%s</h3><p>%s%s</p></div></div>') % (
             "" if img else " pcard--icon", (i % 3) * .08, i + 1, media, esc(tag), esc(name), esc(desc), guide.get(name, ""))
     onreq = icards([("sparkle", esc(n), esc(p), esc(t)) for n, t, p in ON_REQUEST], "icards--4")
-    fam = icards([("paw", "Petting zoo", "Meet the estate&rsquo;s gentler residents, a favourite with younger guests.", ""),
+    fam = icards([("paw", "Petting zoo", zoo, ""),
                   ("clay", "Pottery workshops", "Shape something to take home, at an unhurried pace.", ""),
                   ("sprout", "Organic farm", "See where good food begins, on the estate and at farms close by.", ""),
                   ("fire", "Bonfire nights", "Stories, music and a crackling fire beneath the stars.", "")], "icards--4")
-    day_links = {2: 'On your balcony, by the pool, or at <a href="/dining-php/">Caf&eacute; Valley</a>. Served from 8:00 to 10:30.',
+    day_links = {2: 'On your balcony or at <a href="/dining-php/">Cafe Valley</a>. Breakfast is served until 10:30 am, so there is no need to rush back.',
                  5: 'Float at the edge of the hill, or book a <a href="/spa/">spa treatment</a> and let the afternoon drift.',
                  6: 'High tea at the <a href="/views/">sunset point</a> as the valley turns gold, then blue.'}
     body = (hero(P, "trail-caves", "Experiences", "Sunrise treks, sunset tea, and every gentle adventure in between, for families, couples and friends.", 2400) +
@@ -203,6 +214,7 @@ def build(page, H):
             '<section class="sec t-sand" id="families"><div class="wrap">%s%s</div></section>' % (head("Families &amp; children", h_fam, seo.blocks(bl_fam)), fam) +
             '<section class="sec t-ivory" id="unwind"><div class="wrap">%s</div></section>' % zig(
                 "infinity-pool-couple", "archery", "Slow days", h_unw, rest(bl_unw, ("cta",)), ctas(bl_unw), w=1080) +
+            prose_sec(h_x, bl_x, "t-sand") +
             seo.faq_section(P, "t-cream", ico=ico))
     out.append(page("experiences.html", "", "", body, active="experiences", og="trail-caves"))
 
@@ -211,7 +223,8 @@ def build(page, H):
     lead, _ = seo.split_sections(P)
     h_cv, bl_cv = seo.find_section(P, "Cafe Valley")
     h_mt, bl_mt = seo.find_section(P, "The day")
-    h_ht, bl_ht = seo.find_section(P, "Sunset high tea")
+    h_ht, bl_ht = seo.find_section(P, "High tea at")
+    h_jn, bl_jn = seo.find_section(P, "Jain")
     h_mw, bl_mw = seo.find_section(P, "More ways")
     meal_rows = table_rows(bl_mt)[1:]
     mw = []
@@ -221,12 +234,13 @@ def build(page, H):
     body = (hero(P, "dining-view", "Dining", "Seasonal plates and soft music beside the infinity pool, from the first coffee to the last course.", 2400) +
             seo.intro(P, seo.blocks(lead)) +
             '<section class="sec t-ivory"><div class="wrap">%s</div></section>' % zig(
-                "dining-view", "evening-gathering", "Caf&eacute; Valley", h_cv, seo.blocks(bl_cv), w=1600) +
+                "dining-view", "evening-gathering", "Cafe Valley", h_cv, seo.blocks(bl_cv), w=1600) +
             '<section class="sec t-cream"><div class="wrap">%s%s</div></section>' % (
                 head("Meal times", h_mt, rest(bl_mt)), times([(a, b) for a, b in meal_rows])) +
             '<section class="sec t-ivory" id="high-tea"><div class="wrap">%s</div></section>' % zig(
                 "sunset-view", None, "Every evening", h_ht, seo.blocks(bl_ht),
                 '<div class="btn-row"><a class="btn" href="%s" target="_blank" rel="noopener">Book your stay</a></div>' % B, w=1600) +
+            prose_sec(h_jn, bl_jn, "t-sand") +
             '<section class="sec t-dark"><div class="wrap">%s%s<div class="prose doc center" style="margin-top:36px">%s</div>%s</div></section>' % (
                 head("More ways to dine", h_mw, light=True), icards(mw), rest(bl_mw, ("ul", "cta")), ctas(bl_mw)) +
             seo.faq_section(P, "t-cream", ico=ico))
@@ -237,19 +251,21 @@ def build(page, H):
     lead, _ = seo.split_sections(P)
     h_tm, bl_tm = seo.find_section(P, "The treatment")
     h_ip, bl_ip = seo.find_section(P, "Infinity pool")
-    h_ow, bl_ow = seo.find_section(P, "Your own water")
+    h_ow, bl_ow = seo.find_section(P, "A pool only")
+    h_wm, bl_wm = seo.find_section(P, "Which massage")
     h_ww, bl_ww = seo.find_section(P, "Make it")
     menu = [("Oil body massage", [("Balinese", "A blend of techniques: acupressure, skin rolling, friction and percussion, with firm and gentle strokes."),
                                   ("Deep tissue", "Slow, deep strokes and sustained pressure that reach the inner layers of muscle and connective tissue."),
                                   ("Swedish", "The classic therapeutic massage, for muscle relaxation and better circulation."),
                                   ("Aromatherapy", "A massage with aromatic oils such as tea tree, jasmine, lavender and rosemary."),
-                                  ("Four-hand", "Two therapists working in synchrony, like two full-body massages at once.")]),
+                                  ("Four-hand", "Two therapists work on one guest at the same time, with matched movements. It is the one to book when you cannot decide.")]),
             ("Dry massage", [("Traditional Thai", "Fully clothed, on a mat, with stretching, pulling and rocking to release tension and improve flexibility.")]),
             ("Beauty", [("Facial reflexology", "Gentle pressure on points across the face, forehead, ears and chin."),
                         ("Pedicure", "Nails trimmed and shaped, cuticles tended, feet exfoliated, hydrated and massaged, with polish if you like."),
                         ("Manicure", "Nails filed and shaped, cuticles tidied, a hand massage, and a colour of your choice.")]),
-            ("And also", [("Foot reflexology", "Sustained, detailed pressure on specific reflex points of the feet, held until released."),
-                          ("Head massage", "A deep, focused massage of the head, for when you need to let go of the day.")])]
+            ("Quick treatments", [("Back, neck and shoulder massage", "Made for people who have just driven for four hours. It eases tight muscles and helps you relax."),
+                          ("Foot reflexology", "Steady pressure on points of the foot, held until they release."),
+                          ("Head massage", "Slow, firm strokes on the scalp and neck. Good at the end of the day.")])]
     menu_html = '<div class="menu-grid">%s</div>' % "".join(
         '<div data-reveal><h3>%s</h3><ul>%s</ul></div>' % (g, "".join('<li><b>%s</b><span>%s</span></li>' % (n, d) for n, d in items))
         for g, items in menu)
@@ -257,6 +273,7 @@ def build(page, H):
             seo.intro(P, seo.blocks(lead)) +
             '<section class="sec t-cream" id="treatments"><div class="wrap">%s%s<div class="btn-row center"><a class="btn" href="tel:%s">%sCall to book</a></div></div></section>' % (
                 head("Treatments", h_tm, rest(bl_tm)), menu_html, TEL1, ico("phone")) +
+            prose_sec(h_wm, bl_wm, "t-sand") +
             '<section class="sec t-ivory" id="pools"><div class="wrap">%s%s</div></section>' % (
                 zig("swimming-pool", "hero-infinity-pool", "Infinity pool", h_ip, seo.blocks(bl_ip), w=1600),
                 zig("private-pool-villa", None, "Private plunge pools", h_ow, seo.blocks(bl_ow), rev=True, w=1080)) +
@@ -311,7 +328,7 @@ def build(page, H):
     # ================================================================ ABOUT  (/about_us-php/)
     P = seo.PAGES["/about_us-php/"]
     lead, _ = seo.split_sections(P)
-    h_j, bl_j = seo.find_section(P, "A journey")
+    h_j, bl_j = seo.find_section(P, "How the resort")
     h_l, bl_l = seo.find_section(P, "Light on the land")
     h_s, bl_s = seo.find_section(P, "Adventure with")
     h_p, bl_p = seo.find_section(P, "The people")

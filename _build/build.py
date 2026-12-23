@@ -103,6 +103,8 @@ ORNAMENT = ('<div class="ornament" aria-hidden="true"><svg viewBox="0 0 120 18" 
 
 # ---------------------------------------------------------------- images
 def src(name, w=1024):
+    if "://" in name:  # a full address, e.g. a room photo on the live site
+        return name
     ws = SIZES[name]
     pick = next((x for x in ws if x >= w), ws[-1])
     return "%s%s-%d.webp" % (IMG, name, pick)
@@ -111,6 +113,8 @@ def src(name, w=1024):
 def pic(name, alt=None, sizes="100vw", w=1024, eager=False, cls="", attrs=""):
     if alt is None:
         alt = PHOTOS.get(name, ("", ""))[0]
+    if "://" in name:
+        return '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (esc(name), esc(alt))
     ws = SIZES[name]
     srcset = ", ".join("%s%s-%d.webp %dw" % (IMG, name, x, x) for x in ws)
     load = ' fetchpriority="high"' if eager else ' loading="lazy"'
@@ -209,6 +213,8 @@ def day_track(links=None):
 
 
 def _ampm(t):
+    if ":" not in t:
+        return t
     h, m = [int(x) for x in t.split(":")]
     return "%d:%02d %s" % ((h - 1) % 12 + 1, m, "am" if h < 12 else "pm")
 
@@ -307,7 +313,7 @@ def dd_stays(r):
 def dd_exp(r):
     return ('<div class="dd" id="dd-exp"><div class="dd__in dd__in--3">'
             '<div class="dd__col"><h4>Adventure</h4><ul><li><a href="{r}experiences.html#adventure">Archery &amp; rifle range</a></li><li><a href="/star-gazing-night-forest-hills-at-tala/">Stargazing nights</a></li><li><a href="{r}experiences.html#adventure">ATV rides &amp; cycling</a></li><li><a href="/kuda-caves-tala/">Kuda Caves guide</a></li></ul></div>'
-            '<div class="dd__col"><h4>Unwind</h4><ul><li><a href="{r}spa.html#pools">Infinity pool</a></li><li><a href="{r}spa.html#treatments">Spa treatments</a></li><li><a href="{r}dining.html">Café Valley</a></li><li><a href="{r}dining.html#high-tea">Sunset high tea</a></li></ul></div>'
+            '<div class="dd__col"><h4>Unwind</h4><ul><li><a href="{r}spa.html#pools">Infinity pool</a></li><li><a href="{r}spa.html#treatments">Spa treatments</a></li><li><a href="{r}dining.html">Cafe Valley</a></li><li><a href="{r}dining.html#high-tea">Sunset high tea</a></li></ul></div>'
             '<div class="dd__col"><h4>Plan</h4><ul><li><a href="{r}experiences.html#day">A day at Forest Hills</a></li><li><a href="{r}experiences.html#families">Families &amp; children</a></li><li><a href="{r}experiences.html#views">Views &amp; sunset point</a></li><li><a href="/offers/">Offers &amp; packages</a></li></ul></div>'
             '<a class="dd__feature" href="{r}experiences.html">{img}<span><small>Experiences</small><b>Days shaped by the forest</b></span></a>'
             '</div></div>').replace("{r}", r).replace("{img}", pic("archery", "", "320px", 640))
@@ -402,7 +408,7 @@ def footer(r, cta=True):
             '<div><h4>Contact</h4><ul class="foot__contact"><li>%s<span>%s</span></li><li>%s<span><a href="tel:%s">%s</a><br><a href="tel:%s">%s</a></span></li>'
             '<li>%s<a href="mailto:%s">%s</a></li><li>%s<span>Events: <a href="tel:%s">%s</a></span></li></ul></div>'
             '</div><div class="foot__legal"><span>&copy; <span data-year>2026</span> Forest Hills at Tala. All rights reserved.</span>'
-            '<nav aria-label="Footer"><a href="{r}contact.html#faq">FAQs</a><a href="{r}contact.html">Contact</a><a href="%s" target="_blank" rel="noopener">Book online</a></nav></div></div></footer>') % (
+            '<nav aria-label="Footer"><a href="{r}contact.html#faq">FAQs</a><a href="{r}contact.html">Contact</a><a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="%s" target="_blank" rel="noopener">Book online</a></nav></div></div></footer>') % (
         BRAND, social, stays, ico("pin"), ADDRESS, ico("phone"), TEL1, PHONE1, TEL2, PHONE2, ico("mail"), EMAIL, EMAIL,
         ico("rings"), TEL_EV, PHONE_EV, BOOK_H)
     return out.replace("{r}", r)
@@ -460,6 +466,8 @@ def page(path, title, desc, body, active="", og="hero-infinity-pool", ld=None, c
     robots = robots or "index, follow"
     canonical = seo.SITE + live
     canon_tag = "" if live.endswith(".html") else '<link rel="canonical" href="%s">\n' % canonical
+    for hl, u in (rec or {}).get("hreflang", []):
+        canon_tag += '<link rel="alternate" hreflang="%s" href="%s">\n' % (hl, seo.SITE + u)
     ldj = ""
     if ld:
         ldj = '<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
@@ -503,7 +511,7 @@ def page(path, title, desc, body, active="", og="hero-infinity-pool", ld=None, c
 </html>
 """ % dict(title=esc(title), desc=esc(desc), brand=BRAND, og=og_url, ld=ldj, sprite=sprite(), lang=lang,
            robots=robots, canonical=canonical, canon_tag=canon_tag, oglocale=lang.replace("-", "_"),
-           ogtype="article" if rec and rec["tab"].isdigit() and 35 <= int(rec["tab"]) <= 48 else "website",
+           ogtype="article" if rec and rec.get("kind") == "blog" else "website",
            vcss=asset_version("assets/css/style.css"), vjs=asset_version("assets/js/main.js"),
            gtm_head=gtm_head(), gtm_body=gtm_body(),
            header=header("", active), body=body, footer=footer("", cta), end=chrome_end(""))

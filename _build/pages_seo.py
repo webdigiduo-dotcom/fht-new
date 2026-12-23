@@ -24,6 +24,19 @@ CFG = {
     "/top-35-resort-in-raigad-2024/": ("estate-aerial-cottages", "Raigad travel guide", [], "", "blog"),
     "/discover-maharashtras-best-luxury-adventure-escapes-near-mumbai-and-pune/": ("hero-deck-sunset", "Travel guide", [], "", "blog"),
     "/tent-houses-in-the-forest/": ("stay-mini-tent", "Stays", [], "stays", "blog"),
+    "/experience-ultimate-luxury-exclusive-resort-near-mumbai-and-pune/": ("hero-glass-house-night", "Stays", [], "stays", "blog"),
+    "/unforgettable-moments-sunset-karaoke-delight-at-forest-hills-by-tala/": ("sunset-view", "Stories from the estate", [], "experiences", "blog"),
+    "/a-paw-some-valentine-39-s-getaway/": ("pet-friendly", "Stories from the estate", [], "", "blog"),
+    "/fluid-art-contest-a-vibrant-evening-at-forest-hills-tala-resort/": ("hero-deck-sunset", "Stories from the estate", [], "experiences", "blog"),
+    "/sustainability-php/": ("hero-estate-aerial", "Our promise", [], "about", "blog"),
+    "/tamhini-ghat-from-pune/": ("road-to-resort", "Raigad travel guide", [], "", "blog"),
+    "/places-to-visit-in-raigad/": ("estate-aerial-cottages", "Raigad travel guide", [], "", "blog"),
+    "/family-trip-near-mumbai/": ("hero-infinity-pool", "Travel guide", [], "", "blog"),
+    "/mumbai-to-raigad-distance/": ("road-to-resort", "Raigad travel guide", [], "", "blog"),
+    "/privacy-policy/": ("road-to-resort", "Forest Hills at Tala", [], "", "doc"),
+    "/terms-and-conditions/": ("road-to-resort", "Forest Hills at Tala", [], "", "doc"),
+    "/job-openings/": ("hero-estate-aerial", "Work with us", [], "about", "doc"),
+    "/thank-you/": ("hero-infinity-pool", "Enquiry", [], "", "doc"),
     "/blog/": ("trail-caves", "Journal", [], "", "hub"),
     "/weekend-getaways-near-mumbai/": ("road-to-resort", "Travel guide", [], "", "blog"),
     "/kuda-caves-tala/": ("trail-caves", "Raigad travel guide", [], "experiences", "blog"),
@@ -55,10 +68,19 @@ def build(page, H):
                 '<div class="zig__copy" data-reveal><h2 class="h2">%s</h2><div class="prose doc">%s</div></div></div>') % (
             " zig--rev" if rev else "", pic(img, alt, "(max-width: 1024px) 100vw, 50vw", 1024), title, body)
 
+    def resort_form():
+        """The contact page's enquiry form; after sending, the visitor goes to /thank-you/ so ad conversions are counted."""
+        return ('<section class="sec t-sand" id="enquire"><div class="wrap wrap--narrow">'
+                '<form class="form" data-enquiry data-thanks="/thank-you/" novalidate data-reveal><p class="h3" style="margin-bottom:18px">Send us a note</p>%s'
+                '<button class="btn btn--wa btn--block" type="submit">%sSend on WhatsApp</button>'
+                '<button class="btn btn--line btn--block" type="button" data-enquiry-mail>%sOr send by email</button>'
+                '<p class="form__note" role="status" aria-live="polite"></p></form></div></section>') % (
+            H["enquiry_fields"]("rs", stay_select=True, occasion=False), ico("wa"), ico("mail"))
+
     def page_layout(P, imgs):
         lead, secs = seo.split_sections(P)
         secs = [(h, bl) for h, bl in secs if seo.plain(seo.blocks(bl)).strip()]  # the pack gives some headings no copy
-        html_ = seo.intro(P, seo.blocks(lead))
+        html_ = seo.intro(P, seo.blocks(lead)) + (resort_form() if P["path"] == "/resort/" else "")
         pool = list(imgs)
         for i, (h2, bl) in enumerate(secs):
             tone = "t-cream" if i % 2 == 0 else "t-ivory"
@@ -83,14 +105,15 @@ def build(page, H):
 
     def blog_layout(P):
         lead, _ = seo.split_sections(P)
-        rest = P["blocks"][len(lead):]
-        return (seo.intro(P, seo.blocks(lead)) +
-                '<section class="sec t-ivory"><div class="wrap article"><article class="prose doc doc--article" data-reveal>%s</article>%s</div></section>' % (
+        by = [b for b in lead if "\u00b7" in b["html"]]  # the byline sits under the summary; the introduction opens the article
+        rest = [b for b in lead if b not in by] + P["blocks"][len(lead):]
+        return (seo.intro(P, seo.blocks(by)) +
+                '<section class="sec t-ivory"><div class="wrap article"><article class="prose doc doc--article" data-reveal style="min-width:0">%s</article>%s</div></section>' % (
                     seo.blocks(rest), bookcard()) +
                 seo.faq_section(P, "t-cream", ico=ico))
 
     def hub_layout(P):
-        posts = [p for p in seo.PACK["pages"] if p["tab"].isdigit() and (35 <= int(p["tab"]) <= 48)]
+        posts = [seo.PAGES[u] for u in seo.PACK["blog_order"]]
         cards = "".join(('<a class="pcard" href="%s" data-reveal><div class="pcard__img">%s</div><div class="pcard__body"><small>%s</small>'
                          '<h3>%s</h3><p>%s</p></div></a>') % (
             p["path"], pic(CFG[p["path"]][0], "", "(max-width: 720px) 84vw, (max-width: 1024px) 45vw, 30vw", 640),
@@ -101,13 +124,21 @@ def build(page, H):
                                        '<p class="h2">Guides <em>and stories</em></p></header><div class="pcards">%s</div></div></section>'
                                        '<section class="sec t-sand" id="faq">' % cards, 1))
 
+    def doc_layout(P):
+        if not P["blocks"]:
+            return seo.intro(P)
+        return (seo.intro(P) + '<section class="sec t-cream"><div class="wrap wrap--narrow"><article class="prose doc doc--article" data-reveal>%s</article></div></section>' %
+                seo.blocks(P["blocks"]))
+
     def faqs_layout(P):
         lead, secs = seo.split_sections(P)
         groups, all_q = "", []
         for h2, bl in secs:
-            items, q = [], None
+            items, q, tail = [], None, ""
             for b in bl:
-                if b["t"] == "h3":
+                if b.get("tail"):  # a link that closes the group, not part of the last answer
+                    tail += seo.block_html(b)
+                elif b["t"] == "h3":
                     q = [seo.clean_html(b["html"]), ""]
                     items.append(q)
                 elif q is not None:
@@ -116,9 +147,9 @@ def build(page, H):
             if not items:
                 continue
             all_q += items
-            groups += '<div class="qa-group"><h2>%s</h2>%s</div>' % (h2, "".join(
+            groups += '<div class="qa-group"><h2>%s</h2>%s%s</div>' % (h2, "".join(
                 '<details class="qa"><summary><h3 class="qa__q">%s</h3>%s</summary><div class="qa__a">%s</div></details>' % (q_, ico("plus"), a_)
-                for q_, a_ in items))
+                for q_, a_ in items), ('<div class="prose doc" style="margin-top:18px">%s</div>' % tail) if tail else "")
         P["faqs"] = [{"q": seo.plain(q_), "a": a_} for q_, a_ in all_q]  # feeds the FAQPage schema
         return (seo.intro(P, seo.blocks(lead)) +
                 '<section class="sec t-cream" id="faq"><div class="wrap faq"><div data-reveal><p class="eyebrow eyebrow--line">Good to know</p>'
@@ -131,6 +162,8 @@ def build(page, H):
             body = page_layout(P, imgs)
         elif kind == "faqs":
             body = faqs_layout(P)
+        elif kind == "doc":
+            body = doc_layout(P)
         elif kind == "hub":
             body = hub_layout(P)
         else:

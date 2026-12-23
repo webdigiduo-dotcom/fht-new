@@ -19,7 +19,6 @@ REDIRECTS = [
     (r"^/our-team/?$", "/about_us-php/"),
     (r"^/luxury-room\.php/?$", "/luxury-room-php/"),
     (r"^/best-forest-adventure-luxury-resort/?$", "/resort/"),
-    (r"^/sustainability-php/?$", "/about_us-php/"),
     (r"^/property(/.*)?$", "/accommodations-php/"),
     (r"^/pricing/?$", "/offers/"),
     (r"^/our-services/?$", "/experiences-php/"),
@@ -85,8 +84,8 @@ def build(root, built, page, H):
 
     llms = ["# Forest Hills at Tala", "",
             "> Luxury adventure and nature resort on a 110-acre private forest estate in Tala, Raigad district, Maharashtra, open since 2011. "
-            "14 stay types (glass villa, private-pool suites, tree houses, mud houses, cottages, a tent), an infinity pool, a hilltop spa, "
-            "archery, rifle shooting, ATV rides, cycling, a guided Kuda Caves trek and stargazing.", "",
+            "14 stay types (glass villa, private-pool suites, tree houses, mud houses, cottages, the Mini Tent cottage), an infinity pool, a hilltop spa, "
+            "archery, rifle shooting, ATV rides, cycling, a guided Kuda Caves walk and stargazing.", "",
             "- Address: %s (about 15 km off the Mumbai-Goa highway at Indapur)" % ADDRESS,
             "- Distance: about 150 km from Mumbai and from Pune, roughly 3 to 4 hours by road",
             "- Check-in 1:00 pm, check-out 11:00 am",

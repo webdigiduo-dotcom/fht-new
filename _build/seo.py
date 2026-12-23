@@ -157,7 +157,7 @@ def crumbs(p):
         if node.get("@type") == "BreadcrumbList":
             items = node["itemListElement"][1:]
             for i, it in enumerate(items):
-                href = it["item"].replace(SITE, "") or "/"
+                href = it.get("item", "").replace(SITE, "") or "/"
                 out.append((html.escape(short_name(it["name"])), None if i == len(items) - 1 else href))
     return out or [(html.escape(short_name(p["name"])), None)]
 
@@ -177,7 +177,8 @@ def h1_title(h1):
 
 
 def table_html(rows):
-    rows = [[clean_html(c) or "On request" for c in r] for r in rows]
+    # an empty first column or heading stays empty; an empty value means the fact is given on request
+    rows = [[clean_html(c) or ("" if ri == 0 or ci == 0 else "On request") for ci, c in enumerate(r)] for ri, r in enumerate(rows)]
     if not rows:
         return ""
     head = "".join("<th scope=\"col\">%s</th>" % re.sub(r"</?b>", "", c) for c in rows[0])

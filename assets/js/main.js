@@ -411,17 +411,24 @@
       if (note) note.classList.remove('is-err');
       return true;
     }
+    /* forms with data-thanks move on to the thank-you page once the message is opened */
+    function thanks() {
+      var to = form.getAttribute('data-thanks');
+      if (to) setTimeout(function () { window.location.href = to; }, 1500);
+    }
     on(form, 'submit', function (e) {
       track('enquiry_submit', { form: form.closest('section, aside, .drawer') ? (form.closest('section, aside, .drawer').id || 'form') : 'form' });
       e.preventDefault();
       if (!valid()) return;
       window.open(waLink(compose()), '_blank', 'noopener');
       if (note) note.textContent = 'Opening WhatsApp with your details. You can also call +91 98192 02000.';
+      thanks();
     });
     on($('[data-enquiry-mail]', form), 'click', function () {
       if (!valid()) return;
       var subj = 'Enquiry from the website';
       location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(compose());
+      thanks();
     });
   });
 

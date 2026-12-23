@@ -15,7 +15,7 @@ HERO = [
 
 AMENITIES = [
     ("swimming-pool", "pool", "Infinity pool", "Swim to the edge and the water seems to pour into the valley. Float, read, or watch the light move across the hills.", "spa.html#pools"),
-    ("dining-view", "dish", "Café Valley", "Multi-cuisine plates on the crest of the valley, from the first coffee to the last course.", "dining.html"),
+    ("dining-view", "dish", "Cafe Valley", "Multi-cuisine plates on the crest of the valley, from the first coffee to the last course.", "dining.html"),
     ("spa-room", "spa", "Hilltop spa", "Balinese, Swedish, deep-tissue and four-hand massages in a calm, wood-lined space.", "spa.html"),
     ("private-pool-villa", "pool", "Private plunge pools", "The Hermitage suites each come with water of their own, for a dip at dawn or a soak beneath the stars.", "stays/hermitage.html"),
     ("sunset-view", "cup", "Sunset high tea", "Every evening from 5:00 to 6:30 at the hilltop sunset point, with nothing between you and the horizon.", "dining.html#high-tea"),
@@ -76,7 +76,7 @@ def build(page, H):
         i * .12, pic(n, None, "(max-width: 720px) 50vw, 33vw", 1024), c) for i, (n, c) in enumerate(trip))
     welcome = ('<section class="sec t-ivory" id="welcome"><div class="wrap">'
                '<header class="head center" data-reveal><p class="eyebrow eyebrow--lines">Welcome to</p>'
-               '<h1 class="h2 home-h1">Forest Hills <em>at Tala</em><span class="home-h1__sub"><span class="sr">: </span>Luxury Adventure Resort in Raigad, Maharashtra, near Mumbai and Pune</span></h1>'
+               '<h1 class="h2 home-h1">Forest Hills <em>at Tala</em><span class="sr">: </span><span class="home-h1__sub">Luxury Adventure Resort in Raigad, Maharashtra, near Mumbai and Pune</span></h1>'
                '<p class="intro__short intro__short--center">%s</p>%s</header>'
                '<div class="welcome__trip">%s</div>'
                '<dl class="stats" data-reveal>'
@@ -107,7 +107,7 @@ def build(page, H):
         for i, (key, label, cnt, img, p) in enumerate(CATS))
     stay_cats = ('<section class="sec t-cream" id="stay"><div class="wrap">'
                  '<div class="stayhead" data-reveal><div class="stayhead__title"><p class="eyebrow eyebrow--line">Stay</p>'
-                 '<h2 class="h2">Fourteen ways to sleep <em>in the forest</em></h2><p class="sub">Glass, timber, earth and canvas</p></div>'
+                 '<h2 class="h2">Fourteen ways to sleep <em>in the forest</em></h2><p class="sub">Glass, timber and earth</p></div>'
                  '<div class="stayhead__copy"><div class="prose doc">%s</div><ul class="perks">%s</ul></div></div>'
                  '<div class="scats">%s</div>'
                  '<div class="btn-row center"><a class="more" href="stays.html">Compare every option on our luxury accommodations page %s</a></div>'
@@ -150,7 +150,7 @@ def build(page, H):
                   '<div class="adv__cap"><small>%02d &middot; %s</small><p>%s</p></div></div>') % (
             " is-active" if i == 0 else "", "" if img else " adv__pane--icon", n, n, media, n, esc(name), esc(desc))
     adv = ('<section class="sec t-dark" id="adventure"><div class="wrap adv" data-tabs data-tabs-keep data-tabs-hover>'
-           '<div class="adv__col"><div class="adv__head" data-reveal><p class="eyebrow eyebrow--line">Adventure</p><h2 class="h2">Seven adventures <em>on one estate</em></h2>'
+           '<div class="adv__col"><div class="adv__head" data-reveal><p class="eyebrow eyebrow--line">Adventure</p><h2 class="h2">Seven adventures <em>at a luxury adventure resort in Maharashtra</em></h2>'
            '<div class="prose doc muted" style="margin-top:20px;max-width:560px">%s</div></div>'
            '<div class="adv__body" data-reveal><div class="adv__list" role="tablist" aria-label="Adventures" aria-orientation="vertical">%s</div>'
            '<p class="adv__more"><b>On request:</b> horse riding, bullock cart rides, kayaking, and visits to organic and prawn farms.</p>'
@@ -234,9 +234,9 @@ def build(page, H):
             '<div class="zig__copy" data-reveal><p class="eyebrow eyebrow--line">Getting away</p><h2 class="h2">A forest resort <em>near Mumbai and Pune</em></h2>'
             '<div class="prose doc">%s</div></div></div></div></section>') % (
         pic("road-to-resort", None, "(max-width: 1024px) 100vw, 50vw", 1024), nm_body)
-    pl_h, pl_body, pl_cta = sec("Plan your stay")
+    pl_h, pl_body, pl_cta = sec("How to reach")
     visit = '<section class="sec t-cream" id="visit">%s<div class="wrap">%s</div></section>' % (
-        H["visit_block"](r, eyebrow="Plan your stay", title="Plan <em>your stay</em>"), pl_cta)
+        H["visit_block"](r, eyebrow="Plan your stay", title="How to reach Forest Hills at Tala <em>from Mumbai and Pune</em>"), pl_cta)
     faq = seo.faq_section(P, "t-ivory", ico=ico)
 
     # The resort film band is switched off on the home page (it was commented out by hand in the HTML).
